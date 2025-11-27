@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Pip installer cache
+pip-wheel-metadata/
+pip-log.txt
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.dll
+*.dylib
+
+# Flask
+instance/
+webapp.db
+
+# Flask cache / sessions
+*.log
+*.sqlite3
+
+# Project folders
+
+uploads/
+output/
+raw_text/
+temp/
+tmp/
+
+# Do NOT ignore frontend static files
+# (frontend folder NOT ignored)
+
+# ============================
+# VS Code
+# ============================
+.vscode/
+*.code-workspace
+
+# ============================
+# OS-specific files
+# ============================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ============================
+# Environment Variables
+# ============================
+.env
+.env.local
+.env.dev
+.env.production
+
+# ============================
+# Tesseract or OCR cache
+# ============================
+tessdata/
+*.traineddata
+
+# ============================
+# Python package builds
+# ============================
+dist/
+build/
+*.egg-info/
+.eggs/
