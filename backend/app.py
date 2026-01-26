@@ -96,11 +96,34 @@ def upload():
     output_file = OUTPUT_DIR / f"{upload_id}.docx"
     create_docx_from_text(cleaned_text, output_file, title_data)
 
+    # return send_file(
+    #     output_file,
+    #     as_attachment=True,
+    #     download_name="formatted_document.docx"
+    # )
+    return jsonify({
+    "text": cleaned_text,
+    "title_data": title_data
+    })
+
+@app.route("/download", methods=["POST"])
+def download():
+    data = request.json
+
+    cleaned_text = data.get("text")
+    title_data = data.get("title_data")
+
+    file_id = str(uuid.uuid4())
+    output_file = OUTPUT_DIR / f"{file_id}.docx"
+
+    create_docx_from_text(cleaned_text, output_file, title_data)
+
     return send_file(
         output_file,
         as_attachment=True,
         download_name="formatted_document.docx"
     )
+
 
 
 
