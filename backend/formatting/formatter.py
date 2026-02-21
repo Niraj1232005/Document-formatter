@@ -1,28 +1,40 @@
 from docx import Document
 from docx.shared import Pt, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+import re
 
 
-def add_page_number(paragraph):
+def add_table_of_contents(doc: Document):
+    paragraph = doc.add_paragraph()
     run = paragraph.add_run()
-    fldChar1 = OxmlElement("w:fldChar")
-    fldChar1.set(qn("w:fldCharType"), "begin")
+
+    fldChar = OxmlElement("w:fldChar")
+    fldChar.set(qn("w:fldCharType"), "begin")
 
     instrText = OxmlElement("w:instrText")
-    instrText.text = "PAGE"
+    instrText.text = 'TOC \\o "1-3" \\h \\z \\u'
 
     fldChar2 = OxmlElement("w:fldChar")
     fldChar2.set(qn("w:fldCharType"), "end")
 
-    run._r.append(fldChar1)
+    run._r.append(fldChar)
     run._r.append(instrText)
     run._r.append(fldChar2)
 
 
-def create_docx_from_text(text: str, output_path, title_data: dict):
+def is_heading(text: str):
+    """
+    Detect headings like:
+    1. Abstract
+    2 Introduction
+    3.1 Background
+    """
+    return re.match(r"^\d+(\.\d+)*\s+.+", text)
+
+
+def create_docx_from_text(text: str, output_path):
     doc = Document()
 
     # -----------------------
@@ -35,65 +47,43 @@ def create_docx_from_text(text: str, output_path, title_data: dict):
     section.right_margin = Inches(1)
 
     # -----------------------
-    # TITLE PAGE
+    # TABLE OF CONTENTS
     # -----------------------
-    title = doc.add_paragraph("LAB EXPERIMENT REPORT")
-    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = title.runs[0]
-    run.bold = True
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(16)
+    toc_title = doc.add_paragraph("Table of Contents")
+    toc_title.style = "Heading 1"
+    toc_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    doc.add_paragraph("\n")
+    add_table_of_contents(doc)
 
-    # Title page table
-    table = doc.add_table(rows=0, cols=2)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.style = "Table Grid"
-
-    def add_row(label, value):
-        row = table.add_row().cells
-        row[0].text = label
-        row[1].text = value if value else ""
-
-        for cell in row:
-            for p in cell.paragraphs:
-                for r in p.runs:
-                    r.font.name = "Times New Roman"
-                    r.font.size = Pt(12)
-
-    add_row("Department", title_data.get("Department"))
-    add_row("Semester", title_data.get("Semester"))
-    add_row("Subject", title_data.get("Subject"))
-    add_row("Student Name", title_data.get("Student Name"))
-    add_row("Roll Number", title_data.get("Roll Number"))
-    add_row("Experiment Title", title_data.get("Experiment Title"))
-
-    # Page break after title page
     doc.add_page_break()
 
     # -----------------------
     # MAIN CONTENT
     # -----------------------
-    content_title = doc.add_paragraph("Experiment Content")
-    content_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = content_title.runs[0]
-    run.bold = True
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
+    lines = [line.strip() for line in text.split("\n") if line.strip()]
 
-    doc.add_paragraph("\n")
+    for line in lines:
+        if is_heading(line):
+            # Decide heading level
+            level = line.count(".") + 1
+            level = min(level, 3)
 
-    paragraphs = [p.strip() for p in text.split("\n") if p.strip()]
+            p = doc.add_paragraph(line)
+            p.style = f"Heading {level}"
 
-    for para in paragraphs:
-        p = doc.add_paragraph(para)
-        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        p.paragraph_format.space_after = Pt(12)
-        p.paragraph_format.line_spacing = 1.5
+            for r in p.runs:
+                r.font.name = "Segoe UI"
+                r.font.size = Pt(14)
+                r.bold = True
+        else:
+            p = doc.add_paragraph(line)
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.space_after = Pt(8)
+            p.paragraph_format.line_spacing = 1.15
 
-        for run in p.runs:
-            run.font.name = "Times New Roman"
-            run.font.size = Pt(12)
+            for r in p.runs:
+                r.font.name = "Segoe UI"
+                r.font.size = Pt(11)
 
     doc.save(output_path)
+    
